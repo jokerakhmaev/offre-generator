@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offre Generator - Dropshipping</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            min-height: 100vh;
+            padding: 24px;
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 48px;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .header-title h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #f1f5f9;
+            font-family: Georgia, serif;
+        }
+
+        .sparkle {
+            color: #10b981;
+            font-size: 32px;
+        }
+
+        .header-subtitle {
+            color: #cbd5e1;
+            font-size: 1.1rem;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 32px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-card {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 12px;
+            padding: 28px;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-card h2 {
+            color: #10b981;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #cbd5e1;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .form-group textarea,
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            background: rgba(51, 65, 85, 0.5);
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            border-radius: 8px;
+            color: #f1f5f9;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-group textarea:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-group.short-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group.short-inputs .form-group {
+            margin-bottom: 0;
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 14px 20px;
+            margin-top: 28px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-generate:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-generate:disabled {
+            background: rgba(16, 185, 129, 0.5);
+            cursor: not-allowed;
+        }
+
+        .btn-generate.loading {
+            opacity: 0.7;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .offres-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .offres-empty {
+            background: rgba(15, 23, 42, 0.6);
+            border: 2px dashed rgba(16, 185, 129, 0.2);
+            border-radius: 12px;
+            padding: 80px 40px;
+            text-align: center;
+        }
+
+        .offres-empty-icon {
+            color: #10b981;
+            font-size: 40px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .offres-empty-text {
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+
+        .offre-card {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 12px;
+            padding: 24px;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .offre-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #10b981, #059669);
+        }
+
+        .offre-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .offre-title {
+            color: #10b981;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .offre-description {
+            color: #cbd5e1;
+            font-size: 0.95rem;
+        }
+
+        .btn-copy {
+            background: rgba(16, 185, 129, 0.1);
+            border: none;
+            border-radius: 6px;
+            padding: 8px;
+            cursor: pointer;
+            color: #10b981;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .btn-copy:hover {
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-copy.copied {
+            background: #10b981;
+            color: #0f172a;
+        }
+
+        .offre-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .offre-stat {
+            padding: 12px;
+        }
+
+        .offre-stat-label {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+        }
+
+        .offre-stat-value {
+            color: #f1f5f9;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .offre-stat-value.urgence {
+            color: #f97316;
+            font-size: 0.95rem;
+        }
+
+        .offre-bonus {
+            margin-bottom: 12px;
+        }
+
+        .offre-bonus-label {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+        }
+
+        .offre-bonus-value {
+            color: #e2e8f0;
+            font-size: 0.95rem;
+        }
+
+        .offre-angle {
+            background: rgba(51, 65, 85, 0.3);
+            border-left: 3px solid #10b981;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .offre-angle-label {
+            color: #cbd5e1;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+        }
+
+        .offre-angle-value {
+            color: #e2e8f0;
+            font-size: 0.9rem;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            color: #fca5a5;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-title">
+                <span class="sparkle">✨</span>
+                <h1>Offre Generator</h1>
+            </div>
+            <p class="header-subtitle">Crée des offres irrésistibles et personnalisées pour chaque produit</p>
+        </div>
+
+        <div class="main-grid">
+            <!-- Formulaire -->
+            <div class="form-card">
+                <h2>Infos Produit</h2>
+
+                <div class="form-group">
+                    <label>Nom du produit</label>
+                    <textarea id="productName" placeholder="Ex: SleepPup">SleepPup</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Angle marketing</label>
+                    <textarea id="angle" placeholder="Ex: Culpabilité / Transition">Culpabilité / Transition</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Audience cible</label>
+                    <textarea id="audience" placeholder="Ex: Propriétaires de chiens anxieux">Propriétaires de chiens anxieux, primo-achetants</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Problème résolu</label>
+                    <textarea id="problem" placeholder="Ex: Chien qui ne dort pas">Chien qui ne dort pas, anxiété séparation</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Bénéfice principal</label>
+                    <textarea id="productBenefit" placeholder="Ex: Meilleur sommeil">Meilleur sommeil, réduction anxiété</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Compétiteurs</label>
+                    <textarea id="competitors" placeholder="Ex: Lit classique, produits relaxants">Lit classique, produits relaxants basiques</textarea>
+                </div>
+
+                <div class="form-group short-inputs">
+                    <div class="form-group">
+                        <label>Prix coût (€)</label>
+                        <input type="number" id="costPrice" value="35" min="0" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Marge (%)</label>
+                        <input type="number" id="margin" value="60" min="0" max="100" step="1">
+                    </div>
+                </div>
+
+                <button class="btn-generate" id="generateBtn">
+                    <span class="spinner" id="spinner" style="display: none;"></span>
+                    <span id="btnText">Générer les offres</span>
+                </button>
+
+                <div id="errorContainer"></div>
+            </div>
+
+            <!-- Offres générées -->
+            <div class="offres-container" id="offresContainer">
+                <div class="offres-empty">
+                    <div class="offres-empty-icon">✨</div>
+                    <div class="offres-empty-text">Remplis les infos du produit et clique sur "Générer les offres"</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const generateBtn = document.getElementById('generateBtn');
+        const spinner = document.getElementById('spinner');
+        const btnText = document.getElementById('btnText');
+        const offresContainer = document.getElementById('offresContainer');
+        const errorContainer = document.getElementById('errorContainer');
+
+        generateBtn.addEventListener('click', generateOffres);
+
+        async function generateOffres() {
+            // Récupérer les valeurs du formulaire
+            const productName = document.getElementById('productName').value;
+            const angle = document.getElementById('angle').value;
+            const audience = document.getElementById('audience').value;
+            const problem = document.getElementById('problem').value;
+            const productBenefit = document.getElementById('productBenefit').value;
+            const costPrice = document.getElementById('costPrice').value;
+            const margin = document.getElementById('margin').value;
+            const competitors = document.getElementById('competitors').value;
+
+            // Validation basique
+            if (!productName || !angle || !audience || !problem) {
+                showError('Remplis au moins les champs: Produit, Angle, Audience et Problème');
+                return;
+            }
+
+            // Afficher le loader
+            spinner.style.display = 'inline-block';
+            btnText.textContent = 'Génération...';
+            generateBtn.disabled = true;
+            errorContainer.innerHTML = '';
+
+            try {
+                const response = await fetch("https://api.anthropic.com/v1/messages", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        model: "claude-sonnet-4-20250514",
+                        max_tokens: 1000,
+                        messages: [
+                            {
+                                role: "user",
+                                content: `Tu es un expert en marketing de dropshipping et en création d'offres irrésistibles pour Meta Ads.
+
+Basé sur les infos produit suivantes:
+- **Produit**: ${productName}
+- **Angle marketing**: ${angle}
+- **Audience cible**: ${audience}
+- **Problème résolu**: ${problem}
+- **Bénéfice principal**: ${productBenefit}
+- **Prix coût**: €${costPrice}
+- **Marge cible**: ${margin}%
+- **Compétiteurs**: ${competitors}
+
+Génère 3 offres IRRÉSISTIBLES et UNIQUES qui:
+1. Sont directement liées à l'angle marketing
+2. Résolvent le problème spécifique de l'audience
+3. Créent une urgence ou un sentiment d'exclusivité
+4. Sont adaptées au dropshipping (livraison, garantie, etc.)
+5. Sont mémorables et différentes
+
+Format ta réponse EXACTEMENT ainsi (JSON valide):
+{
+  "offres": [
+    {
+      "titre": "TITRE DE L'OFFRE",
+      "description": "Description courte (1-2 lignes)",
+      "prix": "Prix suggéré en €",
+      "urgence": "Élément créant l'urgence",
+      "bonus": "Bonus ou avantage inclus",
+      "angleMarketing": "Comment ça connecte à l'angle"
+    },
+    {
+      "titre": "TITRE OFFRE 2",
+      "description": "Description courte (1-2 lignes)",
+      "prix": "Prix suggéré en €",
+      "urgence": "Élément créant l'urgence",
+      "bonus": "Bonus ou avantage inclus",
+      "angleMarketing": "Comment ça connecte à l'angle"
+    },
+    {
+      "titre": "TITRE OFFRE 3",
+      "description": "Description courte (1-2 lignes)",
+      "prix": "Prix suggéré en €",
+      "urgence": "Élément créant l'urgence",
+      "bonus": "Bonus ou avantage inclus",
+      "angleMarketing": "Comment ça connecte à l'angle"
+    }
+  ]
+}`
+                            }
+                        ],
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    showError('Erreur API: ' + data.error.message);
+                    return;
+                }
+
+                const textContent = data.content[0].text;
+                const jsonMatch = textContent.match(/\{[\s\S]*\}/);
+                
+                if (!jsonMatch) {
+                    showError('Impossible de parser la réponse. Réessaye!');
+                    return;
+                }
+
+                const parsed = JSON.parse(jsonMatch[0]);
+                displayOffres(parsed.offres || []);
+
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Erreur: ' + error.message);
+            } finally {
+                spinner.style.display = 'none';
+                btnText.textContent = 'Générer les offres';
+                generateBtn.disabled = false;
+            }
+        }
+
+        function displayOffres(offres) {
+            if (offres.length === 0) {
+                offresContainer.innerHTML = '<div class="offres-empty"><div class="offres-empty-icon">⚠️</div><div class="offres-empty-text">Aucune offre générée. Réessaye!</div></div>';
+                return;
+            }
+
+            offresContainer.innerHTML = offres.map((offre, idx) => `
+                <div class="offre-card">
+                    <div class="offre-header">
+                        <div>
+                            <h3 class="offre-title">${escapeHtml(offre.titre)}</h3>
+                            <p class="offre-description">${escapeHtml(offre.description)}</p>
+                        </div>
+                        <button class="btn-copy" onclick="copyToClipboard('${escapeHtml(offre.titre).replace(/'/g, "\\'")}', this)">
+                            📋
+                        </button>
+                    </div>
+
+                    <div class="offre-grid">
+                        <div class="offre-stat">
+                            <div class="offre-stat-label">Prix</div>
+                            <div class="offre-stat-value">${escapeHtml(offre.prix)}</div>
+                        </div>
+                        <div class="offre-stat">
+                            <div class="offre-stat-label">Urgence</div>
+                            <div class="offre-stat-value urgence">${escapeHtml(offre.urgence)}</div>
+                        </div>
+                    </div>
+
+                    <div class="offre-bonus">
+                        <div class="offre-bonus-label">Bonus</div>
+                        <div class="offre-bonus-value">${escapeHtml(offre.bonus)}</div>
+                    </div>
+
+                    <div class="offre-angle">
+                        <div class="offre-angle-label">Connexion à l'angle</div>
+                        <div class="offre-angle-value">${escapeHtml(offre.angleMarketing)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function copyToClipboard(text, button) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = '✅';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        function showError(message) {
+            errorContainer.innerHTML = `<div class="error-message">${escapeHtml(message)}</div>`;
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+</body>
+</html>
